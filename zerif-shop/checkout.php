@@ -111,7 +111,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $telegramResult = is_string($telegramResponse) ? json_decode($telegramResponse, true) : null;
                     if (!is_array($telegramResult) || empty($telegramResult['ok'])) {
                         $telegramCode = (int)($telegramResult['error_code'] ?? 0);
-                        error_log('Telegram order notification failed for ' . $orderNo . ' (code ' . $telegramCode . ')');
+                        $reason = (string)($telegramResult['description'] ?? 'No response from Telegram');
+                        $reason = trim(str_replace(["\r", "\n", $telegramToken], [' ', ' ', '[redacted]'], $reason));
+                        error_log('Telegram order notification failed for ' . $orderNo
+                            . ' (code ' . $telegramCode . '): ' . substr($reason, 0, 250));
                     }
                 } catch (Throwable $ex) {
                     error_log('Telegram order notification error for ' . $orderNo . ' (' . get_class($ex) . ')');
