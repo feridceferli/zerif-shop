@@ -58,7 +58,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // TELEGRAM_CHAT_ID as private Render environment variables.
             $telegramToken = trim((string)(getenv('TELEGRAM_BOT_TOKEN') ?: ''));
             $telegramChatId = trim((string)(getenv('TELEGRAM_CHAT_ID') ?: ''));
-            if ($telegramToken !== '' && $telegramChatId !== '' && function_exists('curl_init')) {
+            if ($telegramToken === '' || $telegramChatId === '') {
+                error_log('Telegram order notification skipped for ' . $orderNo . ': missing bot configuration');
+            } else {
                 $messageLines = [
                     "🛍 Zərif Shop — yeni sifariş",
                     "Sifariş: " . $orderNo,
@@ -78,29 +80,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $messageLines[] = "Ümumi məhsul sayı: " . $totalQty;
                 $messageLines[] = "Məhsulların məbləği: " . money($t['sub']);
                 $messageLines[] = "Sifarişin yekunu: " . money($t['total']);
-                $ch = curl_init('https://api.telegram.org/bot' . $telegramToken . '/sendMessage');
-                curl_setopt_array($ch, [
-                    CURLOPT_POST => true,
-                    CURLOPT_POSTFIELDS => http_build_query([
-                        'chat_id' => $telegramChatId,
-                        'text' => implode("\n", $messageLines),
-                    ]),
-                    CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_CONNECTTIMEOUT => 2,
-                    CURLOPT_TIMEOUT => 4,
+                $endpoint = 'https://api.telegram.org/bot' . $telegramToken . '/sendMessage';
+                $payload = http_build_query([
+                    'chat_id' => $telegramChatId,
+                    'text' => implode("\n", $messageLines),
                 ]);
-                // Notification failure must never invalidate an already committed order.
+                // The order has already been saved even if Telegram is unavailable.
                 try {
-                    $telegramResponse = curl_exec($ch);
-                    $telegramHttp = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                    if (function_exists('curl_init')) {
+                        $ch = curl_init($endpoint);
+                        curl_setopt_array($ch, [
+                            CURLOPT_POST => true,
+                            CURLOPT_POSTFIELDS => $payload,
+                            CURLOPT_RETURNTRANSFER => true,
+                            CURLOPT_CONNECTTIMEOUT => 2,
+                            CURLOPT_TIMEOUT => 4,
+                        ]);
+                        $telegramResponse = curl_exec($ch);
+                        curl_close($ch);
+                    } else {
+                        $context = stream_context_create(['http' => [
+                            'method' => 'POST',
+                            'header' => 'Content-Type: application/x-www-form-urlencoded',
+                            'content' => $payload,
+                            'timeout' => 4,
+                            'ignore_errors' => true,
+                        ]]);
+                        $telegramResponse = @file_get_contents($endpoint, false, $context);
+                    }
                     $telegramResult = is_string($telegramResponse) ? json_decode($telegramResponse, true) : null;
-                    if ($telegramHttp !== 200 || !is_array($telegramResult) || empty($telegramResult['ok'])) {
-                        error_log('Telegram order notification failed for ' . $orderNo . ' (HTTP ' . $telegramHttp . ')');
+                    if (!is_array($telegramResult) || empty($telegramResult['ok'])) {
+                        $telegramCode = (int)($telegramResult['error_code'] ?? 0);
+                        error_log('Telegram order notification failed for ' . $orderNo . ' (code ' . $telegramCode . ')');
                     }
                 } catch (Throwable $ex) {
-                    error_log('Telegram order notification error for ' . $orderNo . ': ' . $ex->getMessage());
+                    error_log('Telegram order notification error for ' . $orderNo . ' (' . get_class($ex) . ')');
                 }
-                curl_close($ch);
             }
             cart_clear();
             $_SESSION['last_order'] = $orderNo;
