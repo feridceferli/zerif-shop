@@ -59,7 +59,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $telegramToken = trim((string)(getenv('TELEGRAM_BOT_TOKEN') ?: ''));
             $telegramChatId = trim((string)(getenv('TELEGRAM_CHAT_ID') ?: ''));
             if ($telegramToken !== '' && $telegramChatId !== '' && function_exists('curl_init')) {
-                $messageLines = ["🛍 Zərif Shop — yeni sifariş", "Sifariş: " . $orderNo, ""];
+                $messageLines = [
+                    "🛍 Zərif Shop — yeni sifariş",
+                    "Sifariş: " . $orderNo,
+                    "Ad və soyad: " . $f['name'],
+                    "Telefon nömrəsi: " . $f['phone'],
+                    "",
+                ];
                 $totalQty = 0;
                 foreach ($items as $it) {
                     $qty = (int)$it['qty'];
