@@ -25,4 +25,20 @@ cat > /etc/apache2/sites-available/000-default.conf <<EOF
   CustomLog /proc/self/fd/1 combined
 </VirtualHost>
 EOF
+php <<'PHP' &
+<?php
+$token = trim((string)getenv('TELEGRAM_BOT_TOKEN'));
+$chat = trim((string)getenv('TELEGRAM_CHAT_ID'));
+if ($token === '' || $chat === '') {
+    echo "Zerif Telegram check: missing configuration\n";
+    exit;
+}
+$context = stream_context_create(['http' => ['timeout' => 4, 'ignore_errors' => true]]);
+$base = 'https://api.telegram.org/bot' . $token . '/';
+$bot = json_decode((string)@file_get_contents($base . 'getMe', false, $context), true);
+$group = json_decode((string)@file_get_contents($base . 'getChat?' . http_build_query(['chat_id' => $chat]), false, $context), true);
+$username = preg_replace('/[^a-zA-Z0-9_]/', '', (string)($bot['result']['username'] ?? ''));
+echo 'Zerif Telegram check: bot=' . ($username ?: 'unavailable')
+    . ' chat=' . (!empty($group['ok']) ? 'visible' : (int)($group['error_code'] ?? 0)) . "\n";
+PHP
 exec apache2-foreground
