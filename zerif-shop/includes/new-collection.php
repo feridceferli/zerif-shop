@@ -324,7 +324,7 @@ function add_new_collection(PDO $db): void
         ["gece-geyimleri","İpək pijama Velvet Yeni 150","yeni-2026-gece-geyimleri-150",101,129,"S,M,L,XL","Qara,Pudra,Bej","pajama","#c99aaa","#75506a"],
     ];
     // Hide all earlier generated SVG artwork, including original demo placeholders.
-    $db->exec("UPDATE products SET is_active = 0 WHERE image LIKE '%.svg' OR image LIKE '%.svg?%'");
+    $db->exec("UPDATE products SET is_active = 0 WHERE (image LIKE '%.svg' OR image LIKE '%.svg?%') AND image NOT LIKE 'assets/img/perfumes/%'");
     $categories = $db->query('SELECT slug, id FROM categories')->fetchAll(PDO::FETCH_KEY_PAIR);
     $check = $db->prepare('SELECT 1 FROM products WHERE slug = ? LIMIT 1');
     $insert = $db->prepare('INSERT INTO products (category_id, name, slug, description, material, price, old_price, sizes, colors, stock, image, gallery, is_featured, is_new, is_active, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
