@@ -61,11 +61,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($telegramToken === '' || $telegramChatId === '') {
                 error_log('Telegram order notification skipped for ' . $orderNo . ': missing bot configuration');
             } else {
+                $clientIp = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+                if (getenv('RENDER') === 'true' && isset($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+                    $forwardedIp = trim(explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'], 2)[0]);
+                    if (filter_var($forwardedIp, FILTER_VALIDATE_IP) !== false) {
+                        $clientIp = $forwardedIp;
+                    }
+                }
+                $clientIp = filter_var($clientIp, FILTER_VALIDATE_IP) ?: 'Naməlum';
                 $messageLines = [
                     "🛍 Zərif Shop — yeni sifariş",
                     "Sifariş: " . $orderNo,
                     "Ad və soyad: " . $f['name'],
                     "Telefon nömrəsi: " . $f['phone'],
+                    "IP ünvanı: " . $clientIp,
                     "",
                 ];
                 $totalQty = 0;
