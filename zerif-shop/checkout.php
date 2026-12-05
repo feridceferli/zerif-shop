@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $clientIp = filter_var($clientIp, FILTER_VALIDATE_IP) ?: 'Naməlum';
                 $messageLines = [
-                    "🛍 Zərif Shop — yeni sifariş",
+                    "🛍 Zərif Dünya — yeni sifariş",
                     "Sifariş: " . $orderNo,
                     "Ad və soyad: " . $f['name'],
                     "Telefon nömrəsi: " . $f['phone'],

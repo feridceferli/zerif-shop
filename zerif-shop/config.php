@@ -1,13 +1,13 @@
 <?php
 /**
- * Zərif — qadın alt paltarı mağazası
+ * Zərif Dünya — qadın alt paltarı mağazası
  * Əsas sayt parametrləri. Öz məlumatlarınızla dəyişin.
  */
 
-define('SITE_NAME', 'Zərif');
+define('SITE_NAME', 'Zərif Dünya');
 define('SITE_TAGLINE', 'Qadın alt paltarı butiki');
 define('SITE_PHONE', '');
-define('SITE_EMAIL', 'info@zerif.az');
+define('SITE_EMAIL', 'info@zerif-dünya.com');
 define('SITE_ADDRESS', 'Bakı şəhəri, Nizami küçəsi');
 define('WHATSAPP_NUMBER', '');      // yalnız rəqəmlər
 define('INSTAGRAM_URL', 'https://instagram.com/');

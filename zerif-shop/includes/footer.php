@@ -10,7 +10,7 @@
 <footer class="site-footer">
     <div class="container footer-grid">
         <div>
-            <a class="logo" href="<?= url() ?>"><?= e(mb_strtolower_safe(SITE_NAME)) ?><span>.az</span></a>
+            <a class="logo" href="<?= url() ?>"><?= e(mb_strtolower_safe(SITE_NAME)) ?></a>
             <p class="muted">Qadın alt paltarı, dəstlər və gecə geyimləri onlayn mağazası.</p>
             <div class="socials">
                 <a href="<?= e(INSTAGRAM_URL) ?>" target="_blank" rel="noopener" aria-label="Instagram"><?= icon('insta', 18) ?></a>
