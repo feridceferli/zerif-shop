@@ -206,8 +206,9 @@ p { margin: 0 0 1em; }
 .sort-form { margin-left: auto; }
 .sort-form select { width: auto; min-height: 38px; }
 .filter-toggle { display: none; }
-.pagination { display: flex; justify-content: center; gap: 6px; margin-top: 28px; }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 28px; }
 .pagination a { min-width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius); background: var(--white); border: 1px solid var(--line); font-weight: 600; }
+.pagination span { padding: 0 2px; color: var(--muted); }
 .pagination a.active, .pagination a:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
 .empty { text-align: center; padding: 56px 20px; display: grid; justify-items: center; gap: 6px; background: var(--white); border-radius: var(--radius-lg); }
 .empty .ico { color: var(--brand); margin-bottom: 8px; }
@@ -460,5 +461,7 @@ textarea { resize: vertical; }
     .trust-grid { grid-template-columns: 1fr; gap: 12px; }
     .footer-grid { grid-template-columns: 1fr; gap: 24px; }
     .toolbar { flex-wrap: wrap; }
+    .pagination { gap: 4px; }
+    .pagination a { min-width: 32px; height: 36px; }
     .wa-float { right: 14px; bottom: 14px; width: 50px; height: 50px; }
 }

@@ -159,10 +159,24 @@ require __DIR__ . '/includes/header.php';
                 <?php foreach ($products as $p) echo product_card($p); ?>
             </div>
             <?php if ($pages > 1): ?>
-                <nav class="pagination">
-                    <?php for ($i = 1; $i <= $pages; $i++): ?>
-                        <a href="<?= e(qs(['page' => $i])) ?>" class="<?= $i === $page ? 'active' : '' ?>"><?= $i ?></a>
-                    <?php endfor; ?>
+                <?php
+                $start = max(1, min($page - 2, $pages - 4));
+                $end = min($pages, $start + 4);
+                $pageLinks = array_unique(array_merge([1], range($start, $end), [$pages]));
+                $previous = 0;
+                ?>
+                <nav class="pagination" aria-label="Səhifələr">
+                    <?php if ($page > 1): ?>
+                        <a href="<?= e(qs(['page' => $page - 1])) ?>" aria-label="Əvvəlki səhifə" rel="prev">‹</a>
+                    <?php endif; ?>
+                    <?php foreach ($pageLinks as $i): ?>
+                        <?php if ($previous && $i > $previous + 1): ?><span aria-hidden="true">…</span><?php endif; ?>
+                        <a href="<?= e(qs(['page' => $i])) ?>"<?= $i === $page ? ' class="active" aria-current="page"' : '' ?>><?= $i ?></a>
+                        <?php $previous = $i; ?>
+                    <?php endforeach; ?>
+                    <?php if ($page < $pages): ?>
+                        <a href="<?= e(qs(['page' => $page + 1])) ?>" aria-label="Növbəti səhifə" rel="next">›</a>
+                    <?php endif; ?>
                 </nav>
             <?php endif; ?>
         <?php else: ?>
