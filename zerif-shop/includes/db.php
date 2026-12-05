@@ -44,5 +44,15 @@ function db(): PDO
     } catch (Throwable $e) {
         error_log('Catalog sync: ' . $e->getMessage());
     }
+    // Fill missing clothing size choices after every catalog import.
+    // Keep supplier/admin-provided size lists untouched.
+    $pdo->exec("UPDATE products SET sizes = CASE
+        WHEN category_id IN (SELECT id FROM categories WHERE slug = 'bustqalterler')
+            THEN '70A,70B,70C,75A,75B,75C,75D,80A,80B,80C,80D,85B,85C,85D,90B,90C,90D'
+        ELSE 'XS,S,M,L,XL,XXL'
+        END
+        WHERE is_active = 1 AND (sizes IS NULL OR TRIM(sizes) = '')
+        AND category_id IN (SELECT id FROM categories WHERE slug IN
+            ('bustqalterler','trusikler','destler','gece-geyimleri','bodi','ev-geyimi','fantaziya-geyimleri'))");
     return $pdo;
 }

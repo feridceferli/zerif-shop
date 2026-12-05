@@ -181,6 +181,10 @@ p { margin: 0 0 1em; }
 .free-tag { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; font-size: 11px; font-weight: 600; color: var(--ok); background: var(--ok-soft); padding: 2px 7px; border-radius: 4px; }
 .card-btn { margin-top: auto; display: grid; place-items: center; min-height: 36px; margin-top: 8px; border: 1px solid var(--brand); color: var(--brand); border-radius: 6px; font-size: 13px; font-weight: 600; transition: background .2s, color .2s; }
 .card-btn:hover, .card:hover .card-btn { background: var(--brand); color: #fff; }
+.card-size-form { display: grid; gap: 6px; margin-top: auto; min-width: 0; }
+.card-size-form select { width: 100%; min-width: 0; min-height: 36px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); font: inherit; }
+.card-size-form .card-btn { width: 100%; margin: 0; background: var(--white); cursor: pointer; }
+.card-size-form .card-btn:hover { background: var(--brand); color: #fff; }
 .card-body > .card-btn { margin-top: auto; }
 .card-body .price + .card-btn, .card-body .free-tag + .card-btn { margin-top: auto; }
 

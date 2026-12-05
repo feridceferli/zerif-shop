@@ -17,6 +17,7 @@ if (!$p) {
 $images = array_values(array_filter(array_merge([$p['image']], json_decode($p['gallery'] ?: '[]', true) ?: [])));
 if (!$images) $images = [''];
 $sizes = csv_list($p['sizes']);
+$selectedSize = is_string($_GET['size'] ?? null) && in_array($_GET['size'], $sizes, true) ? $_GET['size'] : '';
 $colors = csv_list($p['colors']);
 $sale = $p['old_price'] && $p['old_price'] > $p['price'];
 $inStock = (int)$p['stock'] > 0;
@@ -74,7 +75,7 @@ require __DIR__ . '/includes/header.php';
                         <div class="opt-head"><strong>Ölçü</strong><button type="button" class="link small" data-modal-open="sizeModal">Ölçü cədvəli</button></div>
                         <div class="chips">
                             <?php foreach ($sizes as $s): ?>
-                                <label class="chip"><input type="radio" name="size" value="<?= e($s) ?>" required><span><?= e($s) ?></span></label>
+                                <label class="chip"><input type="radio" name="size" value="<?= e($s) ?>" <?= $s === $selectedSize ? 'checked' : '' ?> required><span><?= e($s) ?></span></label>
                             <?php endforeach; ?>
                         </div>
                     </div>

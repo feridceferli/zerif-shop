@@ -416,6 +416,7 @@ function product_card(array $p): string
     }
     $alt = (json_decode($p['gallery'] ?? '[]', true) ?: [])[0] ?? '';
     $out = (int)$p['stock'] <= 0;
+    $sizes = csv_list($p['sizes'] ?? '');
     ob_start(); ?>
     <article class="card">
         <a class="card-media" href="<?= e(product_url($p)) ?>">
@@ -441,7 +442,18 @@ function product_card(array $p): string
                 <span class="price-now"><?= money($p['price']) ?></span>
             </div>
             <?php if ($p['price'] >= FREE_DELIVERY_FROM): ?><span class="free-tag"><?= icon('truck', 13) ?> Pulsuz çatdırılma</span><?php endif; ?>
-            <a class="card-btn" href="<?= e(product_url($p)) ?>"><?= $out ? 'Ətraflı bax' : 'Səbətə əlavə et' ?></a>
+            <?php if ($sizes && !$out): ?>
+                <form class="card-size-form" method="get" action="<?= url('product.php') ?>">
+                    <input type="hidden" name="slug" value="<?= e($p['slug']) ?>">
+                    <select name="size" aria-label="Ölçü seçin" required>
+                        <option value="" selected disabled>Ölçü seçin</option>
+                        <?php foreach ($sizes as $s): ?><option value="<?= e($s) ?>"><?= e($s) ?></option><?php endforeach; ?>
+                    </select>
+                    <button class="card-btn" type="submit">Səbətə əlavə et</button>
+                </form>
+            <?php else: ?>
+                <a class="card-btn" href="<?= e(product_url($p)) ?>"><?= $out ? 'Ətraflı bax' : 'Səbətə əlavə et' ?></a>
+            <?php endif; ?>
         </div>
     </article>
     <?php
