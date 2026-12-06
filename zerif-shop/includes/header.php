@@ -13,12 +13,19 @@ $script = basename($_SERVER['SCRIPT_NAME']);
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($fullTitle) ?></title>
     <meta name="description" content="<?= e($pageDesc ?? 'Zərif Dünya — qadın alt paltarı, büstqalter, dəst, gecə geyimləri. Bütün Azərbaycan üzrə sürətli çatdırılma, gizli qablaşdırma.') ?>">
+    <?php if (isset($shareProduct)): ?>
+    <meta property="og:type" content="product">
+    <meta property="og:title" content="<?= e($fullTitle) ?>">
+    <meta property="og:description" content="<?= e(SITE_NAME . ' · ' . money($shareProduct['price'])) ?>">
+    <meta property="og:url" content="<?= e(product_share_url($shareProduct)) ?>">
+    <meta property="og:image" content="<?= e(img_url($shareProduct['image'])) ?>">
+    <?php endif; ?>
     <meta name="theme-color" content="#D6246E">
     <link rel="icon" href="<?= url('assets/img/favicon.svg') ?>" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= url('assets/css/style.css') ?>?v=12">
+    <link rel="stylesheet" href="<?= url('assets/css/style.css') ?>?v=13">
 </head>
 <body>
 <a class="skip" href="#main">Məzmuna keç</a>

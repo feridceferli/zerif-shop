@@ -28,6 +28,7 @@ $related = $rel->fetchAll();
 
 $pageTitle = $p['name'];
 $pageDesc = excerpt($p['description'], 155);
+$shareProduct = $p;
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="container product">
@@ -112,6 +113,8 @@ require __DIR__ . '/includes/header.php';
                 <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener"
                    href="https://wa.me/<?= e(WHATSAPP_NUMBER) ?>?text=<?= rawurlencode('Salam! Bu məhsulla maraqlanıram: ' . $p['name']) ?>"><?= icon('whatsapp', 16) ?> WhatsApp ilə sifariş</a>
             </div>
+
+            <div class="share-detail"><strong>Məhsulu paylaş</strong><?= product_share_buttons($p) ?></div>
 
             <ul class="perks">
                 <li><?= icon('box', 18) ?> Gizli, adsız qablaşdırma</li>

@@ -46,6 +46,16 @@
     </div>
 </footer>
 <a class="wa-float" href="https://wa.me/<?= e(WHATSAPP_NUMBER) ?>" target="_blank" rel="noopener" aria-label="WhatsApp ilə yazın"><?= icon('whatsapp', 26) ?></a>
-<script src="<?= url('assets/js/app.js') ?>?v=10"></script>
+<div class="modal" id="productShareModal" hidden role="dialog" aria-modal="true" aria-labelledby="productShareTitle">
+    <div class="modal-box share-modal-box">
+        <button type="button" class="modal-close" data-modal-close aria-label="Bağla"><?= icon('x', 20) ?></button>
+        <h3 id="productShareTitle">Məhsulu paylaş</h3>
+        <p class="muted" id="productShareStatus" role="status">Linki kopyalayıb mesajda və ya paylaşımda istifadə edin.</p>
+        <input id="productShareLink" type="text" readonly aria-label="Məhsul linki">
+        <button type="button" class="btn btn-ghost" id="productShareCopy">Linki kopyala</button>
+        <a class="btn" id="productShareOpen" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Tətbiqi aç</a>
+    </div>
+</div>
+<script src="<?= url('assets/js/app.js') ?>?v=11"></script>
 </body>
 </html>

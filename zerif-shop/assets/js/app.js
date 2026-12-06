@@ -107,6 +107,44 @@
         }
     });
 
+    // Məhsul linkini sosial şəbəkələrdə paylaş
+    var shareModal = $('#productShareModal');
+    if (shareModal) {
+        var shareLink = $('#productShareLink'), shareStatus = $('#productShareStatus');
+        var shareOpen = $('#productShareOpen'), shareTitle = $('#productShareTitle');
+        var copyLink = async function () {
+            try {
+                if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('clipboard');
+                await navigator.clipboard.writeText(shareLink.value);
+                shareStatus.textContent = 'Link kopyalandı. Tətbiqi açıb mesajda və ya paylaşımda yapışdırın.';
+            } catch (err) {
+                shareLink.focus();
+                shareLink.select();
+                try {
+                    if (document.execCommand('copy')) {
+                        shareStatus.textContent = 'Link kopyalandı. Tətbiqi açıb yapışdırın.';
+                        return;
+                    }
+                } catch (ignored) {}
+                shareStatus.textContent = 'Linki seçib əl ilə kopyalayın.';
+            }
+        };
+        $$('[data-share-platform]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var instagram = btn.dataset.sharePlatform === 'instagram';
+                var name = instagram ? 'Instagram' : 'TikTok';
+                shareTitle.textContent = name + ' — məhsulu paylaş';
+                shareOpen.href = instagram ? 'https://www.instagram.com/' : 'https://www.tiktok.com/';
+                shareOpen.textContent = name + ' aç';
+                shareLink.value = btn.dataset.shareUrl;
+                shareStatus.textContent = 'Linki kopyalayıb mesajda və ya paylaşımda istifadə edin.';
+                shareModal.hidden = false;
+                copyLink();
+            });
+        });
+        $('#productShareCopy').addEventListener('click', copyLink);
+    }
+
     // Bildirişlər
     $$('[data-flash]').forEach(function (f) {
         $('[data-flash-close]', f).addEventListener('click', function () { f.remove(); });
