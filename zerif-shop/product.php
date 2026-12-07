@@ -27,7 +27,7 @@ $rel->execute([$p['category_id'], $p['id']]);
 $related = $rel->fetchAll();
 
 $pageTitle = $p['name'];
-$pageDesc = excerpt($p['description'], 155);
+$pageDesc = $p['name'] . ' — Zərif Dünya onlayn mağazası.';
 $shareProduct = $p;
 require __DIR__ . '/includes/header.php';
 ?>
@@ -123,10 +123,6 @@ require __DIR__ . '/includes/header.php';
             </ul>
 
             <div class="accordion">
-                <details open>
-                    <summary>Təsvir</summary>
-                    <div><?= nl2br(e($p['description'])) ?></div>
-                </details>
                 <?php if ($p['material']): ?>
                 <details>
                     <summary>Material və qulluq</summary>
