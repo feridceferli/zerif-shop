@@ -42,9 +42,14 @@ function db(): PDO
         WHERE slug LIKE 'icgeyim-fantazi-%' OR slug LIKE 'icgeyim-model-%'
         OR LOWER(COALESCE(image, '')) LIKE '%icgeyim.az%'
         OR LOWER(COALESCE(gallery, '')) LIKE '%icgeyim.az%'");
-    // Clear supplier URL references from descriptions on existing products.
-    $pdo->exec("UPDATE products SET description = REPLACE(description, 'https://icgeyim.az/', '')
-        WHERE description LIKE '%https://icgeyim.az/%'");
+    // Strip supplier URLs from persisted descriptions without touching order records.
+    $supplierDescriptions = $pdo->query("SELECT id, description FROM products WHERE LOWER(COALESCE(description, '')) LIKE '%icgeyim.az%'");
+    $saveDescription = $pdo->prepare('UPDATE products SET description = ? WHERE id = ?');
+    foreach ($supplierDescriptions as $productDescription) {
+        $clean = preg_replace('~https?://(?:www\\.)?icgeyim\\.az[^\\s<>"\\']*~iu', '', (string)$productDescription['description']);
+        $clean = str_ireplace(['(icgeyim.az)', 'icgeyim.az'], '', $clean);
+        $saveDescription->execute([trim($clean), $productDescription['id']]);
+    }
     // Fill missing clothing size choices after every catalog import.
     // Keep supplier/admin-provided size lists untouched.
     $pdo->exec("UPDATE products SET sizes = CASE
