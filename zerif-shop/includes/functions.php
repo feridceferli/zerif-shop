@@ -128,9 +128,6 @@ function img_url(?string $path): string
     if (!$path) {
         return url('assets/img/placeholder.svg');
     }
-    if (preg_match('#^https?://(?:[^/]*\\.)?icgeyim\\.az(?:[/:?#]|$)#i', $path)) {
-        return url('assets/img/placeholder.svg');
-    }
     if (preg_match('#^https?://#', $path)) {
         return $path;
     }
