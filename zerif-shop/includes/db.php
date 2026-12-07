@@ -36,13 +36,19 @@ function db(): PDO
     add_distinct_photo_products($pdo);
     require_once __DIR__ . '/perfume-catalog.php';
     ensure_perfume_catalog($pdo);
-    try {
-        require_once __DIR__ . '/icgeyim-fantasy.php';
-        sync_icgeyim_fantasy($pdo);
-        require_once __DIR__ . '/icgeyim-other.php';
-        sync_icgeyim_other_categories($pdo);
-    } catch (Throwable $e) {
-        error_log('Catalog sync: ' . $e->getMessage());
+    // Remove previously imported supplier listings from the storefront without
+    // deleting order history or admin records. Stop their remote image requests.
+    $pdo->exec("UPDATE products SET is_active = 0
+        WHERE slug LIKE 'icgeyim-fantazi-%' OR slug LIKE 'icgeyim-model-%'
+        OR LOWER(COALESCE(image, '')) LIKE '%icgeyim.az%'
+        OR LOWER(COALESCE(gallery, '')) LIKE '%icgeyim.az%'");
+    // Strip supplier URLs from persisted descriptions without touching order records.
+    $supplierDescriptions = $pdo->query("SELECT id, description FROM products WHERE LOWER(COALESCE(description, '')) LIKE '%icgeyim.az%'");
+    $saveDescription = $pdo->prepare('UPDATE products SET description = ? WHERE id = ?');
+    foreach ($supplierDescriptions as $productDescription) {
+        $clean = preg_replace('~https?://(?:www\\.)?icgeyim\\.az[^\\s<>\"]*~iu', '', (string)$productDescription['description']);
+        $clean = str_ireplace(['(icgeyim.az)', 'icgeyim.az'], '', $clean);
+        $saveDescription->execute([trim($clean), $productDescription['id']]);
     }
     // Fill missing clothing size choices after every catalog import.
     // Keep supplier/admin-provided size lists untouched.
