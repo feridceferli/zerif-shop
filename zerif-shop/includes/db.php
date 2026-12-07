@@ -46,7 +46,7 @@ function db(): PDO
     $supplierDescriptions = $pdo->query("SELECT id, description FROM products WHERE LOWER(COALESCE(description, '')) LIKE '%icgeyim.az%'");
     $saveDescription = $pdo->prepare('UPDATE products SET description = ? WHERE id = ?');
     foreach ($supplierDescriptions as $productDescription) {
-        $clean = preg_replace('~https?://(?:www\\.)?icgeyim\\.az[^\\s<>"\\']*~iu', '', (string)$productDescription['description']);
+        $clean = preg_replace('~https?://(?:www\\.)?icgeyim\\.az[^\\s<>\"]*~iu', '', (string)$productDescription['description']);
         $clean = str_ireplace(['(icgeyim.az)', 'icgeyim.az'], '', $clean);
         $saveDescription->execute([trim($clean), $productDescription['id']]);
     }
