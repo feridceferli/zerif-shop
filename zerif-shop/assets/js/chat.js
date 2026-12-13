@@ -70,5 +70,13 @@
             status.textContent = err.message || 'Bağlantı xətası.';
         } finally { button.disabled = false; }
     });
+    // Automatically greet first-time visitors, but never reopen on navigation.
+    // Browsers that block localStorage still retain the ordinary manual launcher.
+    try {
+        if (window.localStorage.getItem('zerif_chat_welcomed_v1') !== 'yes') {
+            window.localStorage.setItem('zerif_chat_welcomed_v1', 'yes');
+            openChat();
+        }
+    } catch (ignored) {}
     window.setInterval(function () { if (opened) refresh(); }, 5000);
 })();

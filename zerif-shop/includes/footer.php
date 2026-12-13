@@ -63,6 +63,6 @@
     </div>
 </div>
 <script src="<?= url('assets/js/app.js') ?>?v=11"></script>
-<script src="<?= url('assets/js/chat.js') ?>?v=1" defer></script>
+<script src="<?= url('assets/js/chat.js') ?>?v=2" defer></script>
 </body>
 </html>
