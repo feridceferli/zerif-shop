@@ -1,5 +1,5 @@
 <?php
-/** Telegram webhook: use Telegram's secret_token header and trusted admin ID list. */
+/** Telegram webhook: channel posts, group messages, and verified callbacks. */
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/chat-support.php';
 header('Content-Type: application/json; charset=utf-8');
@@ -39,7 +39,7 @@ try {
                 $prompt = chat_telegram('sendMessage', [
                     'chat_id'=>$chatId,
                     'text'=>'✍️ Müştəriyə cavabı BU mesaja Reply edərək yazın. Söhbət: ' . substr($thread, 0, 8),
-                    'reply_markup'=>['force_reply'=>true,'selective'=>true]
+                    // Channels cannot use force_reply like ordinary private chats.
                 ]);
                 if (isset($prompt['message_id'])) {
                     $stmt = $db->prepare('INSERT OR REPLACE INTO support_chat_prompts(telegram_message_id,telegram_chat_id,thread_id) VALUES (?,?,?)');
@@ -49,10 +49,16 @@ try {
             chat_telegram('answerCallbackQuery', ['callback_query_id'=>$callback['id'],'text'=>$thread ? 'Cavab mesajını göndərin' : 'Söhbət tapılmadı']);
         }
     }
-    $message = $update['message'] ?? null;
+    // Channel posts are delivered as channel_post, not message, and have
+    // no individual from.id. Only channel administrators can publish posts.
+    $isChannelPost = isset($update['channel_post']);
+    $message = $isChannelPost ? $update['channel_post'] : ($update['message'] ?? null);
+    $authorized = $isChannelPost
+        ? (($message['chat']['type'] ?? '') === 'channel')
+        : chat_is_operator((string)($message['from']['id'] ?? ''), $chatId);
     if (is_array($message)
         && (string)($message['chat']['id'] ?? '') === $chatId
-        && chat_is_operator((string)($message['from']['id'] ?? ''), $chatId)
+        && $authorized
         && isset($message['reply_to_message']['message_id'])
         && isset($message['text'])) {
         $promptId = (int)$message['reply_to_message']['message_id'];
@@ -63,7 +69,7 @@ try {
         if ($thread && $body !== '' && strlen($body) <= 8000) {
             $db->prepare("INSERT INTO support_chat_messages(thread_id,sender,body,created_at) VALUES (?,'admin',?,datetime('now'))")
                 ->execute([$thread,$body]);
-            chat_telegram('sendMessage', ['chat_id'=>$chatId, 'text'=>'✅ Cavab müştərinin sayt çatına göndərildi.']);
+            chat_telegram('sendMessage', ['chat_id'=>$chatId, 'text'=>'✅ Cavab sayt çatına göndərildi.']);
         }
     }
     echo '{"ok":true}';

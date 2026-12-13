@@ -12,7 +12,7 @@ $secret = getenv('TELEGRAM_WEBHOOK_SECRET') ?: hash('sha256', $token . ':zerif-s
 $payload = json_encode([
     'url' => $host,
     'secret_token' => $secret,
-    'allowed_updates' => ['message', 'callback_query'],
+    'allowed_updates' => ['message', 'channel_post', 'callback_query'],
     'drop_pending_updates' => false
 ], JSON_UNESCAPED_SLASHES);
 $ch = curl_init('https://api.telegram.org/bot' . $token . '/setWebhook');
