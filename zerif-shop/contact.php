@@ -29,7 +29,7 @@ require __DIR__ . '/includes/header.php';
         <h3>Əlaqə məlumatları</h3>
         <ul class="contact-list">
             <li><?= icon('phone') ?> <a href="tel:<?= e(preg_replace('/\s+/', '', SITE_PHONE)) ?>"><?= e(SITE_PHONE) ?></a></li>
-            <li><?= icon('whatsapp') ?> <a href="https://wa.me/<?= e(WHATSAPP_NUMBER) ?>" target="_blank" rel="noopener">WhatsApp ilə yazın</a></li>
+            <li>💬 <a href="#supportChatPanel" data-open-support-chat>Sayt çatına yazın</a></li>
             <li><?= icon('mail') ?> <a href="mailto:<?= e(SITE_EMAIL) ?>"><?= e(SITE_EMAIL) ?></a></li>
             <li><?= icon('insta') ?> <a href="<?= e(INSTAGRAM_URL) ?>" target="_blank" rel="noopener">Instagram</a></li>
             <li><?= icon('pin') ?> <?= e(SITE_ADDRESS) ?></li>
