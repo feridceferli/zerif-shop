@@ -23,6 +23,12 @@ try {
     }
     $thread = $_SESSION['support_chat_id'];
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        // Welcome each new conversation once; no Telegram notification is sent.
+        $welcome = 'Salam! 🌸 Zərif Dünya-ya xoş gəlmisiniz! Sizə məhsul seçimi, ölçülər və sifarişlə bağlı kömək edə bilərik. Sualınızı bura yazın, sizə cavab verək. 💗';
+        $stmt = $db->prepare("INSERT INTO support_chat_messages(thread_id, sender, body, created_at)
+            SELECT ?, 'admin', ?, datetime('now')
+            WHERE NOT EXISTS (SELECT 1 FROM support_chat_messages WHERE thread_id = ?)");
+        $stmt->execute([$thread, $welcome, $thread]);
         $stmt = $db->prepare('SELECT id, sender, body, created_at FROM support_chat_messages WHERE thread_id = ? ORDER BY id DESC LIMIT 100');
         $stmt->execute([$thread]);
         chat_json(200, ['messages' => array_reverse($stmt->fetchAll(PDO::FETCH_ASSOC))]);
