@@ -17,6 +17,7 @@ RUN chown -R www-data:www-data /var/www/html/data /var/www/html/uploads \
 COPY docker/apache-security.conf /etc/apache2/conf-available/zerif-security.conf
 RUN a2enconf zerif-security
 
+COPY docker/configure-chat-webhook.php /usr/local/bin/configure-chat-webhook.php
 COPY docker/start.sh /usr/local/bin/zerif-start
 RUN chmod +x /usr/local/bin/zerif-start
 
