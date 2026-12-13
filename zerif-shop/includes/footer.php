@@ -14,7 +14,7 @@
             <p class="muted">Qadın alt paltarı, dəstlər və gecə geyimləri onlayn mağazası.</p>
             <div class="socials">
                 <a href="<?= e(INSTAGRAM_URL) ?>" target="_blank" rel="noopener" aria-label="Instagram"><?= icon('insta', 18) ?></a>
-                <a href="https://wa.me/<?= e(WHATSAPP_NUMBER) ?>" target="_blank" rel="noopener" aria-label="WhatsApp"><?= icon('whatsapp', 18) ?></a>
+                <a href="#supportChatPanel" data-open-support-chat aria-label="Sayt çatını aç">💬</a>
                 <a href="mailto:<?= e(SITE_EMAIL) ?>" aria-label="E-poçt"><?= icon('mail', 18) ?></a>
             </div>
         </div>
@@ -45,7 +45,13 @@
         <span>Nağd · Kart · Kuryer</span>
     </div>
 </footer>
-<a class="wa-float" href="https://wa.me/<?= e(WHATSAPP_NUMBER) ?>" target="_blank" rel="noopener" aria-label="WhatsApp ilə yazın"><?= icon('whatsapp', 26) ?></a>
+<button class="support-chat-launcher" id="supportChatLauncher" type="button" aria-label="Sayt çatını aç" aria-expanded="false" aria-controls="supportChatPanel">💬</button>
+<section class="support-chat-panel" id="supportChatPanel" role="dialog" aria-label="Zərif Dünya onlayn çat" data-endpoint="<?= e(url('chat.php')) ?>" data-csrf="<?= e(csrf_token()) ?>" hidden>
+    <div class="support-chat-header"><div><strong>💬 Zərif Dünya</strong><small>Bizə buradan mesaj yaza bilərsiniz</small></div><button type="button" id="supportChatClose" class="support-chat-close" aria-label="Çatı bağla">×</button></div>
+    <div class="support-chat-messages" id="supportChatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <p id="supportChatStatus" class="support-chat-status" role="status">Salam! Sizə necə kömək edə bilərik?</p>
+    <form id="supportChatForm" class="support-chat-form"><input id="supportChatInput" name="message" maxlength="1000" required placeholder="Mesajınızı yazın…" aria-label="Mesajınız" autocomplete="off"><button type="submit">Göndər</button></form>
+</section>
 <div class="modal" id="productShareModal" hidden role="dialog" aria-modal="true" aria-labelledby="productShareTitle">
     <div class="modal-box share-modal-box">
         <button type="button" class="modal-close" data-modal-close aria-label="Bağla"><?= icon('x', 20) ?></button>
@@ -57,5 +63,6 @@
     </div>
 </div>
 <script src="<?= url('assets/js/app.js') ?>?v=11"></script>
+<script src="<?= url('assets/js/chat.js') ?>?v=1" defer></script>
 </body>
 </html>

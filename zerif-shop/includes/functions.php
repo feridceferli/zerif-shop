@@ -416,7 +416,7 @@ function product_share_buttons(array $p): string
     $message = SITE_NAME . ' — ' . $p['name'] . ' · ' . money($p['price']) . "\n" . $link;
     ob_start(); ?>
     <div class="product-share" aria-label="Məhsulu paylaş">
-        <a class="share-wa" href="https://wa.me/?text=<?= e(rawurlencode($message)) ?>" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp-da paylaş"><?= icon('whatsapp', 18) ?><span>WhatsApp</span></a>
+        <button type="button" class="share-wa" data-open-support-chat aria-label="Məhsul haqqında çatda yazın">💬<span>Sayt çatı</span></button>
         <button type="button" class="share-ig" data-share-platform="instagram" data-share-url="<?= e($link) ?>" aria-label="Instagram-da paylaş"><?= icon('insta', 18) ?><span>Instagram</span></button>
         <button type="button" class="share-tt" data-share-platform="tiktok" data-share-url="<?= e($link) ?>" aria-label="TikTok-da paylaş"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v13a5 5 0 1 1-5-5M14 3c0 4 3 6 6 6"/></svg><span>TikTok</span></button>
     </div>

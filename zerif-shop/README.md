@@ -55,3 +55,11 @@ Brauzerdə açın: http://localhost:8000
 
 Nümunə məhsullarda SVG yer tutucu şəkillər var. Admin paneldən hər məhsula real foto yükləyin
 (tövsiyə: 3:4 nisbət, məsələn 900×1200 px, JPG/WEBP).
+
+## Saytdaxili çat və Telegram cavabları
+
+Səhifələrin sağ aşağısındakı 💬 düyməsi sayt daxili çatı açır. Müştəri mesajları SQLite-da saxlanır və `TELEGRAM_CHAT_ID` qrupuna bot vasitəsilə ötürülür. Qrupun administratoru mesaj altındakı **✍️ Cavab yaz** düyməsini seçir, botun göndərdiyi sorğu mesajına Telegram-da **Reply** edir. Cavab sayt çatına ötürülür; açıq çat pəncərəsi 5 saniyədən bir yenilənir. Heç bir məhsul və ya sifariş dəyişdirilmir.
+
+Render-də `TELEGRAM_BOT_TOKEN` və `TELEGRAM_CHAT_ID` secret environment variables kimi təyin edilməlidir. İstəyə görə `TELEGRAM_WEBHOOK_SECRET` və `SUPPORT_CHAT_WEBHOOK_URL` istifadə oluna bilər. Varsayılan webhook `https://zerif-shop.onrender.com/telegram-chat-webhook.php` ünvanına avtomatik qeydiyyatdan keçirilir. Bot Telegram qrupunda administrator olmalıdır; cavab vermək üçün istifadəçi də həmin qrupun administratoru olmalıdır. Bot tokenini heç vaxt repoya əlavə etməyin.
+
+**Təhlükəsizlik:** Köhnə `test-telegram.php` ictimai səhifəsində bot tokeni açıq şəkildə saxlanmışdı; səhifə silinib, lakin token Git tarixçəsində qalmış ola bilər. BotFather vasitəsilə əvvəlki tokeni ləğv edib yenisini yaradın və yalnız Render environment dəyişəninə daxil edin. Əks halda hesab təhlükə altında qala bilər.

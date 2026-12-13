@@ -110,8 +110,7 @@ require __DIR__ . '/includes/header.php';
                     <input type="hidden" name="back" value="<?= e(current_uri()) ?>">
                     <button class="btn btn-ghost btn-sm" type="submit"><?= icon('heart', 16) ?> <?= is_fav((int)$p['id']) ? 'Seçilmişlərdən çıxar' : 'Seçilmişlərə əlavə et' ?></button>
                 </form>
-                <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener"
-                   href="https://wa.me/<?= e(WHATSAPP_NUMBER) ?>?text=<?= rawurlencode('Salam! Bu məhsulla maraqlanıram: ' . $p['name']) ?>"><?= icon('whatsapp', 16) ?> WhatsApp ilə sifariş</a>
+                <a class="btn btn-ghost btn-sm" href="#supportChatPanel" data-open-support-chat>💬 Məhsul haqqında yazın</a>
             </div>
 
             <div class="share-detail"><strong>Məhsulu paylaş</strong><?= product_share_buttons($p) ?></div>

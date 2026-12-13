@@ -25,4 +25,5 @@ cat > /etc/apache2/sites-available/000-default.conf <<EOF
   CustomLog /proc/self/fd/1 combined
 </VirtualHost>
 EOF
+php /usr/local/bin/configure-chat-webhook.php || true
 exec apache2-foreground

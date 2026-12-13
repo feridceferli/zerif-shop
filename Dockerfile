@@ -1,7 +1,7 @@
 FROM php:8.3-apache
 
-RUN apt-get update && apt-get install -y --no-install-recommends libsqlite3-dev libpq-dev \
-    && docker-php-ext-install pdo_sqlite pdo_pgsql \
+RUN apt-get update && apt-get install -y --no-install-recommends libsqlite3-dev libpq-dev libcurl4-openssl-dev \
+    && docker-php-ext-install pdo_sqlite pdo_pgsql curl \
     && rm -rf /var/lib/apt/lists/* \
     && a2enmod rewrite headers \
     && mkdir -p /var/www/html/data /var/www/html/uploads /var/lib/zerif-data/uploads
@@ -17,6 +17,7 @@ RUN chown -R www-data:www-data /var/www/html/data /var/www/html/uploads \
 COPY docker/apache-security.conf /etc/apache2/conf-available/zerif-security.conf
 RUN a2enconf zerif-security
 
+COPY docker/configure-chat-webhook.php /usr/local/bin/configure-chat-webhook.php
 COPY docker/start.sh /usr/local/bin/zerif-start
 RUN chmod +x /usr/local/bin/zerif-start
 
