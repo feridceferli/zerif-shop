@@ -29,7 +29,7 @@ try {
     }
     csrf_check();
     $body = trim((string)($_POST['message'] ?? ''));
-    if ($body === '' || mb_strlen($body, 'UTF-8') > 1000) {
+    if ($body === '' || strlen($body) > 4000) {
         chat_json(422, ['error' => 'Mesaj 1–1000 simvol olmalıdır.']);
     }
     $stmt = $db->prepare("SELECT COUNT(*) FROM support_chat_messages WHERE thread_id=? AND sender='visitor' AND created_at >= datetime('now', '-1 minute')");
