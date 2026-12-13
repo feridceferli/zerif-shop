@@ -5,12 +5,17 @@ require_once __DIR__ . '/includes/chat-support.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); exit; }
-$secret = getenv('TELEGRAM_WEBHOOK_SECRET') ?: '';
+$token = getenv('TELEGRAM_BOT_TOKEN') ?: '';
+$secret = getenv('TELEGRAM_WEBHOOK_SECRET') ?: ($token ? hash('sha256', $token . ':zerif-support-webhook') : '');
 $provided = $_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN'] ?? '';
 if ($secret === '' || !hash_equals($secret, $provided)) { http_response_code(403); exit; }
 $chatId = (string)(getenv('TELEGRAM_CHAT_ID') ?: '');
-$adminList = array_values(array_filter(array_map('trim', explode(',', getenv('TELEGRAM_ADMIN_IDS') ?: ''))));
-if ($chatId === '' || !$adminList) { http_response_code(503); exit; }
+if ($chatId === '') { http_response_code(503); exit; }
+function chat_is_operator(string $userId, string $chatId): bool {
+    if ($userId === '' || !ctype_digit($userId)) return false;
+    $member = chat_telegram('getChatMember', ['chat_id'=>$chatId, 'user_id'=>(int)$userId]);
+    return is_array($member) && in_array($member['status'] ?? '', ['creator','administrator'], true);
+}
 $update = json_decode(file_get_contents('php://input'), true);
 if (!is_array($update) || !isset($update['update_id'])) { http_response_code(400); exit; }
 try {
@@ -24,7 +29,7 @@ try {
         $from = (string)($callback['from']['id'] ?? '');
         $target = (string)($callback['message']['chat']['id'] ?? '');
         $data = (string)($callback['data'] ?? '');
-        if ($target !== $chatId || !in_array($from, $adminList, true) || !preg_match('/^reply:([0-9]+)$/', $data, $matches)) {
+        if ($target !== $chatId || !chat_is_operator($from, $chatId) || !preg_match('/^reply:([0-9]+)$/', $data, $matches)) {
             chat_telegram('answerCallbackQuery', ['callback_query_id'=>$callback['id'],'text'=>'İcazə yoxdur','show_alert'=>true]);
         } else {
             $stmt = $db->prepare("SELECT thread_id FROM support_chat_messages WHERE id=? AND sender='visitor'");
@@ -47,7 +52,7 @@ try {
     $message = $update['message'] ?? null;
     if (is_array($message)
         && (string)($message['chat']['id'] ?? '') === $chatId
-        && in_array((string)($message['from']['id'] ?? ''), $adminList, true)
+        && chat_is_operator((string)($message['from']['id'] ?? ''), $chatId)
         && isset($message['reply_to_message']['message_id'])
         && isset($message['text'])) {
         $promptId = (int)$message['reply_to_message']['message_id'];
