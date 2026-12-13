@@ -55,7 +55,7 @@ try {
         $stmt->execute([$promptId,$chatId]);
         $thread = $stmt->fetchColumn();
         $body = trim((string)$message['text']);
-        if ($thread && $body !== '' && mb_strlen($body, 'UTF-8') <= 2000) {
+        if ($thread && $body !== '' && strlen($body) <= 8000) {
             $db->prepare("INSERT INTO support_chat_messages(thread_id,sender,body,created_at) VALUES (?,'admin',?,datetime('now'))")
                 ->execute([$thread,$body]);
             chat_telegram('sendMessage', ['chat_id'=>$chatId, 'text'=>'✅ Cavab müştərinin sayt çatına göndərildi.']);
