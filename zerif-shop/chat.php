@@ -43,6 +43,12 @@ try {
         'text' => "🛍 Zərif Dünya — yeni çat mesajı\nSöhbət: " . substr($thread, 0, 8) . "\n\n" . $body,
         'reply_markup' => ['inline_keyboard' => [[['text' => '✍️ Cavab yaz', 'callback_data' => 'reply:' . $messageId]]]]
     ]);
+    // Map the original Telegram post to this visitor's thread too.
+    // Channel administrators can reply directly to the original post.
+    if (is_array($sent) && isset($sent['message_id'])) {
+        $save = $db->prepare('INSERT OR REPLACE INTO support_chat_prompts(telegram_message_id,telegram_chat_id,thread_id) VALUES (?,?,?)');
+        $save->execute([(int)$sent['message_id'], (string)(getenv('TELEGRAM_CHAT_ID') ?: ''), $thread]);
+    }
     chat_json(200, ['ok' => true, 'telegram_sent' => $sent !== null]);
 } catch (Throwable $e) {
     error_log('Site chat: ' . $e->getMessage());
