@@ -5,6 +5,7 @@ $cat = trim($_GET['cat'] ?? '');
 $q = trim($_GET['q'] ?? '');
 $size = trim($_GET['size'] ?? '');
 $sale = !empty($_GET['sale']);
+$sport = !empty($_GET['sport']);
 $min = $_GET['min'] ?? '';
 $max = $_GET['max'] ?? '';
 $sort = $_GET['sort'] ?? 'new';
@@ -25,6 +26,9 @@ if ($cat !== '') {
 if ($q !== '') {
     $where[] = '(p.name LIKE ? OR p.description LIKE ? OR p.material LIKE ? OR c.name LIKE ?)';
     array_push($params, "%$q%", "%$q%", "%$q%", "%$q%");
+}
+if ($sport) {
+    $where[] = "(p.name LIKE '%idman%' OR p.name LIKE '%sport%' OR p.name LIKE '%fitnes%')";
 }
 if ($size !== '') {
     $where[] = "(',' || REPLACE(p.sizes, ' ', '') || ',') LIKE ?";
@@ -87,7 +91,7 @@ function qs(array $over): string
     return url('shop.php' . ($q ? '?' . http_build_query($q) : ''));
 }
 
-$heading = $category['name'] ?? ($sale ? 'Endirimli məhsullar' : ($q !== '' ? '«' . $q . '» üzrə nəticələr' : 'Bütün məhsullar'));
+$heading = $sport ? 'Endirimli idman geyimləri' : ($category['name'] ?? ($sale ? 'Endirimli məhsullar' : ($q !== '' ? '«' . $q . '» üzrə nəticələr' : 'Bütün məhsullar')));
 $pageTitle = $heading;
 require __DIR__ . '/includes/header.php';
 ?>
@@ -103,6 +107,7 @@ require __DIR__ . '/includes/header.php';
     <aside class="filters" id="filters">
         <form method="get" action="<?= url('shop.php') ?>">
             <?php if ($q !== ''): ?><input type="hidden" name="q" value="<?= e($q) ?>"><?php endif; ?>
+            <?php if ($sport): ?><input type="hidden" name="sport" value="1"><?php endif; ?>
             <input type="hidden" name="sort" value="<?= e($sort) ?>">
             <div class="filter-block">
                 <h4>Kateqoriya</h4>
