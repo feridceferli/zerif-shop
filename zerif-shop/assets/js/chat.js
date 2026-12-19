@@ -70,14 +70,16 @@
             status.textContent = err.message || 'Bağlantı xətası.';
         } finally { button.disabled = false; }
     });
-    // Automatically greet first-time visitors, but never reopen on navigation.
-    // Browsers that block localStorage still retain the ordinary manual launcher.
+    // Show the WhatsApp invitation in the chat once per browsing session.
+    // Do not reopen it on every page navigation; visitors may close it.
     try {
-        if (window.localStorage.getItem('zerif_chat_welcomed_v1') !== 'yes') {
-            window.localStorage.setItem('zerif_chat_welcomed_v1', 'yes');
+        if (window.sessionStorage.getItem('zerif_whatsapp_prompt_shown_v1') !== 'yes') {
+            window.sessionStorage.setItem('zerif_whatsapp_prompt_shown_v1', 'yes');
             openChat();
         }
-    } catch (ignored) {}
+    } catch (ignored) {
+        // Private browsing may restrict storage; manual chat access remains available.
+    }
     // One visitor-arrival alert per browser per 24 hours, separate from chat messages.
     (function notifyVisit() {
         var key = 'zerif_last_visit_alert_v1';
