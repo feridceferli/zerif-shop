@@ -44,6 +44,13 @@ function db(): PDO
     } catch (Throwable $e) {
         error_log('Catalog sync: ' . $e->getMessage());
     }
+    // 20% sportswear campaign. Only active items with real photos are eligible.
+    // Keep stronger existing discounts and do not repeatedly discount the same SKU.
+    $pdo->exec("UPDATE products SET old_price = price, price = ROUND(price * 0.80, 2)
+        WHERE is_active = 1 AND stock > 0 AND price > 0
+          AND TRIM(COALESCE(image, '')) <> '' AND image NOT LIKE '%placeholder%'
+          AND (name LIKE '%idman%' OR name LIKE '%sport%' OR name LIKE '%fitnes%')
+          AND (old_price IS NULL OR old_price <= price)");
     // Fill missing clothing size choices after every catalog import.
     // Keep supplier/admin-provided size lists untouched.
     $pdo->exec("UPDATE products SET sizes = CASE
