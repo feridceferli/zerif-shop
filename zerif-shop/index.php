@@ -49,7 +49,7 @@ require __DIR__ . '/includes/header.php';
         </div>
     </section>
 
-    <a class="sports-promo" href="<?= url('shop.php?q=idman&sale=1') ?>" aria-label="Endirimli idman geyimlərini kəşf edin">
+    <a class="sports-promo" href="<?= url('shop.php?sport=1&sale=1') ?>" aria-label="Endirimli idman geyimlərini kəşf edin">
         <span class="sports-promo-badge">Yeni kampaniya</span>
         <span class="sports-promo-title">İdman geyimlərində <strong>20% endirim</strong></span>
         <span class="sports-promo-link">Modellərə bax ›</span>
@@ -73,7 +73,7 @@ require __DIR__ . '/includes/header.php';
         </a>
     </section>
 
-    <?php product_row('🏃 İdman geyimləri — endirim', $sportDeals, url('shop.php?q=idman&sale=1')); ?>
+    <?php product_row('🏃 İdman geyimləri — endirim', $sportDeals, url('shop.php?sport=1&sale=1')); ?>
     <?php product_row('Flaş endirimlər', $deals, url('shop.php?sale=1'), '<span class="flash-ico">' . icon('bolt', 18) . '</span>'); ?>
     <?php product_row('Çox satılanlar', $best, url('shop.php?sort=popular')); ?>
 
