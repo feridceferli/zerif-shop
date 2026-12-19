@@ -78,5 +78,27 @@
             openChat();
         }
     } catch (ignored) {}
+    // One visitor-arrival alert per browser per 24 hours, separate from chat messages.
+    (function notifyVisit() {
+        var key = 'zerif_last_visit_alert_v1';
+        var now = Date.now();
+        try {
+            var previous = Number(window.localStorage.getItem(key) || 0);
+            if (previous > 0 && now - previous < 86400000) return;
+        } catch (ignored) {}
+        var visitEndpoint = panel.dataset.visitEndpoint;
+        if (!visitEndpoint) return;
+        fetch(visitEndpoint, {
+            method: 'POST',
+            body: new URLSearchParams({csrf:token}),
+            credentials:'same-origin'
+        }).then(function (response) {
+            if (!response.ok) return null;
+            return response.json();
+        }).then(function (result) {
+            if (!result || !result.ok) return;
+            try { window.localStorage.setItem(key, String(Date.now())); } catch (ignored) {}
+        }).catch(function () {});
+    })();
     window.setInterval(function () { if (opened) refresh(); }, 5000);
 })();

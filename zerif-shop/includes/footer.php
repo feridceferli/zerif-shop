@@ -15,6 +15,7 @@
             <div class="socials">
                 <a href="<?= e(INSTAGRAM_URL) ?>" target="_blank" rel="noopener" aria-label="Instagram"><?= icon('insta', 18) ?></a>
                 <a href="#supportChatPanel" data-open-support-chat aria-label="Sayt çatını aç">💬</a>
+                <a href="https://wa.me/994507607219?s=p" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ilə əlaqə"><?= icon('whatsapp', 18) ?></a>
                 <a href="mailto:<?= e(SITE_EMAIL) ?>" aria-label="E-poçt"><?= icon('mail', 18) ?></a>
             </div>
         </div>
@@ -35,7 +36,7 @@
         <div>
             <h4>Əlaqə</h4>
             <a href="tel:<?= e(preg_replace('/\s+/', '', SITE_PHONE)) ?>"><?= icon('phone', 16) ?> <?= e(SITE_PHONE) ?></a>
-            <a href="https://wa.me/<?= e(WHATSAPP_NUMBER) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 16) ?> WhatsApp</a>
+            <a href="https://wa.me/994507607219?s=p" target="_blank" rel="noopener noreferrer"><?= icon('whatsapp', 16) ?> WhatsApp: +994 50 760 72 19</a>
             <a href="mailto:<?= e(SITE_EMAIL) ?>"><?= icon('mail', 16) ?> <?= e(SITE_EMAIL) ?></a>
             <span><?= icon('pin', 16) ?> <?= e(SITE_ADDRESS) ?></span>
         </div>
@@ -45,8 +46,9 @@
         <span>Nağd · Kart · Kuryer</span>
     </div>
 </footer>
+<a class="whatsapp-contact-float" href="https://wa.me/994507607219?s=p" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ilə əlaqə"><?= icon('whatsapp', 27) ?></a>
 <button class="support-chat-launcher" id="supportChatLauncher" type="button" aria-label="Sayt çatını aç" aria-expanded="false" aria-controls="supportChatPanel">💬</button>
-<section class="support-chat-panel" id="supportChatPanel" role="dialog" aria-label="Zərif Dünya onlayn çat" data-endpoint="<?= e(url('chat.php')) ?>" data-csrf="<?= e(csrf_token()) ?>" hidden>
+<section class="support-chat-panel" id="supportChatPanel" role="dialog" aria-label="Zərif Dünya onlayn çat" data-endpoint="<?= e(url('chat.php')) ?>" data-visit-endpoint="<?= e(url('visitor-notification.php')) ?>" data-csrf="<?= e(csrf_token()) ?>" hidden>
     <div class="support-chat-header"><div><strong>💬 Zərif Dünya</strong><small>Bizə buradan mesaj yaza bilərsiniz</small></div><button type="button" id="supportChatClose" class="support-chat-close" aria-label="Çatı bağla">×</button></div>
     <div class="support-chat-messages" id="supportChatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
     <p id="supportChatStatus" class="support-chat-status" role="status">Salam! Sizə necə kömək edə bilərik?</p>
@@ -63,6 +65,6 @@
     </div>
 </div>
 <script src="<?= url('assets/js/app.js') ?>?v=11"></script>
-<script src="<?= url('assets/js/chat.js') ?>?v=2" defer></script>
+<script src="<?= url('assets/js/chat.js') ?>?v=3" defer></script>
 </body>
 </html>

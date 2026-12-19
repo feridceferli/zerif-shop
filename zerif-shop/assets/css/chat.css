@@ -16,3 +16,9 @@
 .support-chat-form button{border:0;border-radius:20px;padding:12px 14px;background:#d6246e;color:#fff;font-weight:700;cursor:pointer}
 .support-chat-form button:disabled{opacity:.5;cursor:wait}
 @media(max-width:600px){.support-chat-launcher{right:14px;bottom:14px;width:54px;height:54px}.support-chat-panel{right:10px;bottom:78px;height:min(520px,calc(100dvh - 98px))}}
+
+/* WhatsApp contact is separate from the existing website support chat. */
+.whatsapp-contact-float{position:fixed;left:18px;bottom:18px;z-index:101;width:58px;height:58px;border-radius:50%;background:#25d366;color:white;display:grid;place-items:center;box-shadow:0 6px 26px #063b1840;text-decoration:none}
+.whatsapp-contact-float:hover{background:#1fa855;color:#fff}
+.whatsapp-contact-float .ico{width:27px;height:27px}
+@media(max-width:600px){.whatsapp-contact-float{left:14px;bottom:14px;width:54px;height:54px}}
