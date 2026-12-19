@@ -36,7 +36,7 @@
         <div>
             <h4>Əlaqə</h4>
             <a href="tel:<?= e(preg_replace('/\s+/', '', SITE_PHONE)) ?>"><?= icon('phone', 16) ?> <?= e(SITE_PHONE) ?></a>
-            <a href="https://wa.me/994507607219?s=p" target="_blank" rel="noopener noreferrer"><?= icon('whatsapp', 16) ?> WhatsApp: +994 50 760 72 19</a>
+            <a href="https://wa.me/994507607219?s=p" target="_blank" rel="noopener noreferrer"><?= icon('whatsapp', 16) ?> WhatsApp</a>
             <a href="mailto:<?= e(SITE_EMAIL) ?>"><?= icon('mail', 16) ?> <?= e(SITE_EMAIL) ?></a>
             <span><?= icon('pin', 16) ?> <?= e(SITE_ADDRESS) ?></span>
         </div>
@@ -50,6 +50,7 @@
 <button class="support-chat-launcher" id="supportChatLauncher" type="button" aria-label="Sayt çatını aç" aria-expanded="false" aria-controls="supportChatPanel">💬</button>
 <section class="support-chat-panel" id="supportChatPanel" role="dialog" aria-label="Zərif Dünya onlayn çat" data-endpoint="<?= e(url('chat.php')) ?>" data-visit-endpoint="<?= e(url('visitor-notification.php')) ?>" data-csrf="<?= e(csrf_token()) ?>" hidden>
     <div class="support-chat-header"><div><strong>💬 Zərif Dünya</strong><small>Bizə buradan mesaj yaza bilərsiniz</small></div><button type="button" id="supportChatClose" class="support-chat-close" aria-label="Çatı bağla">×</button></div>
+    <div class="support-chat-contact" id="supportChatContact"><div>🌸 Salam! Zərif Dünya-ya xoş gəlmisiniz! Bizimlə WhatsApp vasitəsilə də əlaqə saxlaya bilərsiniz.</div><a href="https://wa.me/994507607219?s=p" target="_blank" rel="noopener noreferrer" class="support-chat-whatsapp"><?= icon('whatsapp', 19) ?> WhatsApp-a keç</a></div>
     <div class="support-chat-messages" id="supportChatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
     <p id="supportChatStatus" class="support-chat-status" role="status">Salam! Sizə necə kömək edə bilərik?</p>
     <form id="supportChatForm" class="support-chat-form"><input id="supportChatInput" name="message" maxlength="1000" required placeholder="Mesajınızı yazın…" aria-label="Mesajınız" autocomplete="off"><button type="submit">Göndər</button></form>
@@ -65,6 +66,6 @@
     </div>
 </div>
 <script src="<?= url('assets/js/app.js') ?>?v=11"></script>
-<script src="<?= url('assets/js/chat.js') ?>?v=3" defer></script>
+<script src="<?= url('assets/js/chat.js') ?>?v=4" defer></script>
 </body>
 </html>
