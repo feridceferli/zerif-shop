@@ -5,6 +5,9 @@ $q = fn(string $sql) => db()->query($sql)->fetchAll();
 $deals = $q('SELECT * FROM products WHERE is_active = 1 AND old_price > price ORDER BY (old_price - price) / old_price DESC LIMIT 10');
 $best = $q('SELECT * FROM products WHERE is_active = 1 AND is_featured = 1 ORDER BY sold_count DESC, id DESC LIMIT 10');
 $newest = $q('SELECT * FROM products WHERE is_active = 1 ORDER BY created_at DESC, id DESC LIMIT 10');
+$sportDeals = $q("SELECT * FROM products WHERE is_active = 1 AND stock > 0
+    AND old_price > price AND (name LIKE '%idman%' OR name LIKE '%sport%' OR name LIKE '%fitnes%')
+    ORDER BY (old_price - price) / old_price DESC, id DESC LIMIT 10");
 $catCounts = db()->query('SELECT category_id, COUNT(*) c FROM products WHERE is_active = 1 GROUP BY category_id')->fetchAll(PDO::FETCH_KEY_PAIR);
 $bannerImg = db()->query("SELECT image FROM products WHERE is_active = 1 AND image LIKE 'uploads/demo/%' ORDER BY is_featured DESC, price DESC LIMIT 3")->fetchAll(PDO::FETCH_COLUMN);
 
@@ -46,6 +49,15 @@ require __DIR__ . '/includes/header.php';
         </div>
     </section>
 
+    <a class="sports-promo" href="<?= url('shop.php?q=idman&sale=1') ?>" aria-label="Endirimli idman geyimlərini kəşf edin">
+        <span class="sports-promo-badge">Yeni kampaniya</span>
+        <span class="sports-promo-title">İdman geyimlərində <strong>20% endirim</strong></span>
+        <span class="sports-promo-link">Modellərə bax ›</span>
+        <?php if (!empty($sportDeals[0]['image'])): ?>
+            <img class="sports-promo-photo" src="<?= e(img_url($sportDeals[0]['image'])) ?>" alt="" loading="lazy">
+        <?php endif; ?>
+    </a>
+
     <section class="cat-circles" aria-label="Kateqoriyalar">
         <?php foreach (categories() as $c): ?>
             <a href="<?= url('shop.php?cat=' . urlencode($c['slug'])) ?>" class="cat-circle">
@@ -61,6 +73,7 @@ require __DIR__ . '/includes/header.php';
         </a>
     </section>
 
+    <?php product_row('🏃 İdman geyimləri — endirim', $sportDeals, url('shop.php?q=idman&sale=1')); ?>
     <?php product_row('Flaş endirimlər', $deals, url('shop.php?sale=1'), '<span class="flash-ico">' . icon('bolt', 18) . '</span>'); ?>
     <?php product_row('Çox satılanlar', $best, url('shop.php?sort=popular')); ?>
 
