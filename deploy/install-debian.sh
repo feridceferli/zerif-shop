@@ -11,11 +11,15 @@ SITE=/etc/apache2/sites-available/zerif-shop.conf
 PORT=8081
 HOST=xn--zerif-dnya-geb.com
 [[ -f "$SRC/index.php" && -f "$SRC/includes/install.php" && -d "$SRC/uploads" ]] || { echo 'Shop source missing.'; exit 1; }
-# Refuse to replace the configuration of an unrelated existing Apache install.
-if [[ -f /etc/apache2/ports.conf && ! -f "$CONF/managed" ]]; then
-  echo 'Apache already exists. Stop here: existing web server configuration must be reviewed.'; exit 1
+# Preserve existing Apache virtual hosts, listeners, MPM and PHP module settings.
+LISTENER=/etc/apache2/conf-available/zerif-shop-listen.conf
+if [[ ! -f "$CONF/managed" && ( -e "$SITE" || -e "$LISTENER" ) ]]; then
+  echo 'A configuration named zerif-shop already exists. Review it before proceeding.'; exit 1
 fi
-if [[ ! -f "$CONF/managed" ]] && ss -H -ltn 'sport = :8081' | grep -q .; then
+if command -v apache2ctl >/dev/null && [[ -f /etc/apache2/apache2.conf ]]; then
+  apache2ctl configtest
+fi
+if [[ ! -f "$CONF/managed" ]] && [[ -n $(ss -H -ltn 'sport = :8081') ]]; then
   echo 'Port 8081 is already in use. Stop here.'; exit 1
 fi
 if [[ ! -s "$DATA/shop.sqlite" ]]; then
@@ -28,7 +32,7 @@ fi
 install -d -m 0700 "$CONF"
 touch "$CONF/managed"
 apt-get update
-DEBIAN_FRONTEND=noninteractive apt-get install -y apache2 libapache2-mod-php php-cli php-sqlite3 php-curl php-mbstring php-pgsql sqlite3 rsync curl
+DEBIAN_FRONTEND=noninteractive apt-get install -y apache2 php-fpm php-cli php-sqlite3 php-curl php-mbstring php-pgsql sqlite3 rsync curl
 install -d -m 0755 /srv/zerif-shop "$WEB"
 install -d -o www-data -g www-data -m 0750 "$DATA" "$DATA/uploads" "$DATA/sessions"
 # Repository code is read-only to the HTTP user; never overwrite existing user uploads.
@@ -83,9 +87,38 @@ if [[ "$need_password" == yes ]]; then
 fi
 # Apache reads this root-only include; never store Telegram secrets in the repo.
 if [[ ! -f "$CONF/telegram.conf" ]]; then install -m 0600 /dev/null "$CONF/telegram.conf"; fi
-cat > /etc/apache2/ports.conf <<EOF
-Listen 127.0.0.1:$PORT
+PHP_VERSION=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')
+POOL_DIR="/etc/php/$PHP_VERSION/fpm/pool.d"
+FPM_SERVICE="php$PHP_VERSION-fpm"
+[[ -d "$POOL_DIR" && -x "/usr/sbin/php-fpm$PHP_VERSION" ]] || { echo 'Matching PHP-FPM installation not found.'; exit 1; }
+# A dedicated on-demand pool avoids changing the existing Apache PHP/MPM stack.
+cat > "$POOL_DIR/zerif-shop.conf" <<EOF
+[zerif-shop]
+user = www-data
+group = www-data
+listen = /run/php/zerif-shop.sock
+listen.owner = www-data
+listen.group = www-data
+listen.mode = 0660
+pm = ondemand
+pm.max_children = 4
+pm.process_idle_timeout = 15s
+pm.max_requests = 300
+security.limit_extensions = .php
+clear_env = yes
+php_admin_flag[session.cookie_secure] = on
+php_admin_value[session.save_path] = $DATA/sessions
+php_admin_value[memory_limit] = 128M
+php_admin_value[max_execution_time] = 180
 EOF
+"/usr/sbin/php-fpm$PHP_VERSION" -t
+systemctl enable --now "$FPM_SERVICE"
+systemctl reload "$FPM_SERVICE"
+# An older managed installation may already have the exact listener in ports.conf.
+# Never replace ports.conf or disable another site.
+if ! grep -Eq '^[[:space:]]*Listen[[:space:]]+127[.]0[.]0[.]1:8081[[:space:]]*$' /etc/apache2/ports.conf; then
+  printf 'Listen 127.0.0.1:%s\n' "$PORT" > "$LISTENER"
+fi
 cat > "$SITE" <<EOF
 <VirtualHost 127.0.0.1:$PORT>
     ServerName $HOST
@@ -95,13 +128,14 @@ cat > "$SITE" <<EOF
     SetEnv DB_PATH $DATA/shop.sqlite
     SetEnv UPLOAD_DIR $DATA/uploads
     Include $CONF/telegram.conf
+    ProxyTimeout 180
     <Directory $WEB>
         Options -Indexes -FollowSymLinks
         AllowOverride None
         Require all granted
-        php_admin_flag session.cookie_secure On
-        php_admin_value session.save_path $DATA/sessions
-        php_admin_value memory_limit 128M
+        <FilesMatch "[.]php$">
+            SetHandler "proxy:unix:/run/php/zerif-shop.sock|fcgi://localhost"
+        </FilesMatch>
         <FilesMatch "^(config[.]php|composer[.](json|lock)|.*[.](sqlite|sqlite3|db|bak|log|ini)|[.].*)$">
             Require all denied
         </FilesMatch>
@@ -116,9 +150,9 @@ cat > "$SITE" <<EOF
     <Directory $DATA/uploads>
         Options -Indexes -ExecCGI -FollowSymLinks
         AllowOverride None
-        php_admin_flag engine Off
         Require all denied
         <FilesMatch "(?i)^[^.][^/]*[.](jpg|jpeg|png|gif|webp|svg|avif)$">
+            SetHandler None
             Require all granted
         </FilesMatch>
     </Directory>
@@ -126,25 +160,25 @@ cat > "$SITE" <<EOF
     CustomLog /var/log/apache2/zerif-shop-access.log combined
 </VirtualHost>
 EOF
-# Dedicated low-memory Apache instance. Do not change cloudflared or ivasmss.
-cat > /etc/apache2/conf-available/zerif-shop-memory.conf <<'EOF'
-<IfModule mpm_prefork_module>
-    StartServers 2
-    MinSpareServers 2
-    MaxSpareServers 4
-    MaxRequestWorkers 8
-    MaxConnectionsPerChild 300
-</IfModule>
-ServerTokens Prod
-ServerSignature Off
-EOF
-a2enmod env alias
-a2dissite 000-default >/dev/null
+# Only add this site's listener and proxy modules. Preserve existing sites and MPM.
+a2enmod env alias proxy proxy_fcgi >/dev/null
+site_was_enabled=0
+listen_was_enabled=0
+[[ ! -e /etc/apache2/sites-enabled/zerif-shop.conf ]] || site_was_enabled=1
+[[ ! -e /etc/apache2/conf-enabled/zerif-shop-listen.conf ]] || listen_was_enabled=1
+if [[ -f "$LISTENER" ]]; then a2enconf zerif-shop-listen >/dev/null; fi
 a2ensite zerif-shop >/dev/null
-a2enconf zerif-shop-memory >/dev/null
-apache2ctl configtest
+if ! apache2ctl configtest; then
+  if [[ $site_was_enabled == 0 ]]; then a2dissite zerif-shop >/dev/null; fi
+  if [[ $listen_was_enabled == 0 && -f "$LISTENER" ]]; then a2disconf zerif-shop-listen >/dev/null; fi
+  echo 'Apache configuration did not pass; existing running sites were not reloaded.'; exit 1
+fi
 systemctl enable apache2
-systemctl restart apache2
+if systemctl is-active --quiet apache2; then
+  systemctl reload apache2
+else
+  systemctl start apache2
+fi
 systemctl is-active apache2
 printf '\nLocal URL: http://127.0.0.1:8081/\nDatabase: %s/shop.sqlite\n' "$DATA"
 echo 'Use this local port for the existing Cloudflare tunnel; do not change the SMS route on 8080.'
