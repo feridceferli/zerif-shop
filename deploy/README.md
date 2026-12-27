@@ -1,0 +1,44 @@
+# Zərif Dünya — Debian server (2 GB RAM)
+
+This is an additive deployment for the original PHP/SQLite site. The existing `ivasmss` bot on port 8080 and Cloudflare Tunnel are not modified. Apache serves only `127.0.0.1:8081`. The domain is `zerif-dünya.com` (`xn--zerif-dnya-geb.com`).
+
+## Before installation
+
+The source repository is not a backup of the old SQLite database. If available, copy a consistent SQLite backup (e.g. produced via SQLite `.backup`) to `/var/lib/zerif-data/shop.sqlite`, and old uploaded images to `/var/lib/zerif-data/uploads/`. Do not copy a live SQLite file without its WAL data. Keep a separate private backup. The installer refuses to silently start a new database and asks for confirmation if one is absent. Fresh catalog records are initialized from the repository and the existing catalog sync logic; they may not match all previous admin edits. Do not remove the old Render service or its data until the migration is verified.
+
+## Install
+
+```bash
+cd ~
+git clone -b self-host-debian https://github.com/feridceferli/zerif-shop.git
+cd zerif-shop
+sudo bash deploy/install-debian.sh
+```
+
+If the script finds an existing Apache configuration it does not own, it stops instead of replacing it. Set a strong admin password when prompted. Do not share passwords or bot tokens in screenshots. Use a separate terminal for these commands if needed.
+
+```bash
+systemctl is-active apache2
+curl -sS -o /dev/null -w '%{http_code}\n' --max-time 180 http://127.0.0.1:8081/
+```
+
+The first catalog request may take longer than usual because the existing application synchronizes listings from external sources. Check `sudo tail -n 30 /var/log/apache2/zerif-shop-error.log` if it fails. Existing external catalog imports may populate incrementally.
+
+## Cloudflare
+
+Add only the `.com` domain to the same Cloudflare account if not already active there. Verify existing DNS records first, change only the `.com` nameservers at its registrar to the Cloudflare-assigned nameservers, then wait for activation. Preserve email and other unrelated records. In the existing `azesmspanel` tunnel add a Published application route with the subdomain empty, domain `zerif-dünya.com`, Path empty, service URL `http://127.0.0.1:8081`. If the apex already has a conflicting DNS record, replace only that record after confirming the new server is ready. Add `www` as a second published application if desired. Do not modify the `.org` route. Enable HTTPS redirects in the `.com` zone if needed, and verify the home page and admin login over HTTPS before advertising the new site.
+
+## Telegram support chat
+
+After the website is working over HTTPS, install the separate shop bot's Telegram webhook. It must not be the ivasmss bot. Obtain the shop's own token and chat ID privately from the previous configuration; revoke/replace exposed credentials before use.
+
+```bash
+cd ~/zerif-shop
+sudo bash deploy/configure-chat-debian.sh
+```
+
+The helper verifies that the public hostname reaches this Debian server before registering the webhook. It stores the settings in a root-owned Apache configuration outside the website and repository. Test both directions of the chat after setup.
+
+## Data and restart
+
+SQLite is stored outside the public web directory at `/var/lib/zerif-data/shop.sqlite` and uploads at `/var/lib/zerif-data/uploads`. Apache starts at boot. Existing `cloudflared` must be active and enabled. Keep the computer powered on, connected, and prevent automatic suspend. Keep private regular SQLite `.backup` snapshots and upload copies on a separate drive. Do not delete the database for an update.
