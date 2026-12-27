@@ -1,6 +1,6 @@
 # Zərif Dünya — Debian server (2 GB RAM)
 
-This is an additive deployment for the original PHP/SQLite site. The existing `ivasmss` bot on port 8080 and Cloudflare Tunnel are not modified. Apache serves only `127.0.0.1:8081`. The domain is `zerif-dünya.com` (`xn--zerif-dnya-geb.com`).
+This is an additive deployment for the original PHP/SQLite site. The existing `ivasmss` bot on port 8080 and Cloudflare Tunnel are not modified. The shop is served on `127.0.0.1:8081` with a dedicated on-demand PHP-FPM pool, without changing any existing Apache listeners or sites. The domain is `zerif-dünya.com` (`xn--zerif-dnya-geb.com`).
 
 ## Before installation
 
@@ -15,7 +15,7 @@ cd zerif-shop
 sudo bash deploy/install-debian.sh
 ```
 
-If the script finds an existing Apache configuration it does not own, it stops instead of replacing it. Set a strong admin password when prompted. Do not share passwords or bot tokens in screenshots. Use a separate terminal for these commands if needed.
+Existing Apache configurations are preserved. The installer adds a separate listener and virtual host. It stops if port 8081 is occupied or Apache configuration validation fails. Set a strong admin password when prompted. Do not share passwords or bot tokens in screenshots. Use a separate terminal for these commands if needed.
 
 ```bash
 systemctl is-active apache2
