@@ -42,3 +42,26 @@ The helper verifies that the public hostname reaches this Debian server before r
 ## Data and restart
 
 SQLite is stored outside the public web directory at `/var/lib/zerif-data/shop.sqlite` and uploads at `/var/lib/zerif-data/uploads`. Apache starts at boot. Existing `cloudflared` must be active and enabled. Keep the computer powered on, connected, and prevent automatic suspend. Keep private regular SQLite `.backup` snapshots and upload copies on a separate drive. Do not delete the database for an update.
+
+## Automatic website updates (optional, once)
+
+For an already-working Debian deployment, install the updater:
+
+```bash
+cd ~/zerif-shop
+git pull --ff-only
+sudo bash deploy/install-autoupdate.sh
+```
+
+This enables the `zerif-autoupdate.timer` systemd timer, which checks the GitHub **main** branch roughly every five minutes, including after a reboot. It updates only the application files in the `zerif-shop/` subtree; the deployment installer, existing Apache/FPM/Cloudflare configuration, SMS bot, admin credentials, SQLite database and existing uploaded files are not overwritten. New upload assets are copied without replacing existing filenames. All changes to the deployed PHP/CSS/JS site should go to main; self-host-debian contains installation tooling.
+
+On a changed application release, the updater validates PHP syntax, saves a consistent SQLite backup, exchanges the web directory atomically and checks the local home page. If that check fails, it restores the old code and waits for a new revision. It does not automatically roll back the live database (that could discard new orders); keep independent backups and review database migrations. The latest seven successful pre-deployment database snapshots are retained in `/var/lib/zerif-autoupdate/backups` (root-only), along with the previous code at `/srv/zerif-shop/.autoupdate-previous`. Avoid editing files directly in the deployed public directory, since GitHub main is authoritative.
+
+Check status and recent logs:
+
+```bash
+systemctl is-active zerif-autoupdate.timer
+sudo journalctl -u zerif-autoupdate.service -n 30 --no-pager
+```
+
+Temporarily disable automatic checks with `sudo systemctl disable --now zerif-autoupdate.timer`. This stops future automatic checks, not the site. A scheduled update already running may finish.
